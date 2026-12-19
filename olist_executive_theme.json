@@ -1,0 +1,79 @@
+{
+  "name": "Olist Executive BI Theme",
+  "dataColors": [
+    "#0B1F3A",
+    "#378ADD",
+    "#16A085",
+    "#E59838",
+    "#E24B4A",
+    "#6366F1",
+    "#0EA5E9",
+    "#94A3B8"
+  ],
+  "background": "#F5F7FA",
+  "foreground": "#0B1F3A",
+  "tableAccent": "#378ADD",
+  "good": "#16A085",
+  "neutral": "#E59838",
+  "bad": "#E24B4A",
+  "textClasses": {
+    "title": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 13,
+      "color": "#0B1F3A"
+    },
+    "label": {
+      "fontFace": "Segoe UI",
+      "fontSize": 10,
+      "color": "#1A2B42"
+    },
+    "callout": {
+      "fontFace": "Segoe UI Bold",
+      "fontSize": 26,
+      "color": "#0B1F3A"
+    },
+    "header": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 11,
+      "color": "#0B1F3A"
+    }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [
+          {
+            "show": true,
+            "color": { "solid": { "color": "#FFFFFF" } },
+            "transparency": 0
+          }
+        ],
+        "border": [
+          {
+            "show": true,
+            "color": { "solid": { "color": "#E2E8F0" } },
+            "radius": 8
+          }
+        ],
+        "dropShadow": [
+          {
+            "show": true,
+            "color": { "solid": { "color": "#0B1F3A" } },
+            "transparency": 92,
+            "position": "Outer"
+          }
+        ]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [
+          {
+            "color": { "solid": { "color": "#F5F7FA" } },
+            "transparency": 0
+          }
+        ]
+      }
+    }
+  }
+}
