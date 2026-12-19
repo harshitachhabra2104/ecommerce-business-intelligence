@@ -1,0 +1,51 @@
+{
+  "pk_unique": {
+    "DIM_DATE(date_key)": true,
+    "DIM_GEOLOCATION(zip_code_prefix)": true,
+    "DIM_CUSTOMERS(customer_id)": true,
+    "DIM_SELLERS(seller_id)": true,
+    "DIM_PRODUCTS(product_id)": true,
+    "FACT_ORDERS(order_id)": true,
+    "FACT_ORDER_ITEMS(order_id,order_item_id)": true,
+    "FACT_PAYMENTS(order_id,payment_sequential)": true,
+    "FACT_REVIEWS(review_id,order_id)": true,
+    "FACT_REVIEWS_latest(order_id)": true
+  },
+  "financial_reconciliation_vs_raw": {
+    "item_price_raw": 13591643.7,
+    "item_price_star": 13591643.7,
+    "item_price_diff": 0.0,
+    "freight_raw": 2251909.54,
+    "freight_star": 2251909.54,
+    "freight_diff": 0.0,
+    "payment_raw": 16008872.12,
+    "payment_star": 16008872.12,
+    "payment_diff": 0.0
+  },
+  "row_counts": {
+    "DIM_DATE": 852,
+    "DIM_GEOLOCATION": 19010,
+    "DIM_CUSTOMERS": 99441,
+    "DIM_SELLERS": 3095,
+    "DIM_PRODUCTS": 32951,
+    "FACT_ORDERS": 99441,
+    "FACT_ORDER_ITEMS": 112650,
+    "FACT_PAYMENTS": 103886,
+    "FACT_REVIEWS": 99224
+  },
+  "quality_flags_summary": {
+    "orders_timestamp_anomaly": 1382,
+    "orders_canceled_after_delivery": 6,
+    "orders_delivered_missing_date": 8,
+    "items_free_shipping": 383,
+    "items_shipping_limit_2020_anomaly": 4,
+    "payments_not_defined": 3,
+    "payments_installment_anomaly": 2,
+    "reviews_latest_unique_orders": 98673,
+    "sellers_city_malformed": 18,
+    "sellers_state_mismatch_vs_geo": 35,
+    "products_missing_category": 610,
+    "products_weight_anomaly": 6,
+    "geo_zip_prefixes_collapsed": 19010
+  }
+}
