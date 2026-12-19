@@ -1,0 +1,17 @@
+# Raw & generated large data (reproduce from Kaggle + Python scripts)
+data/raw/*.csv
+data/processed/*.db
+data/processed/star_schema/*.csv
+*.pbix
+
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
