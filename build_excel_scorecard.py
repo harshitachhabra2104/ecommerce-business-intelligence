@@ -145,10 +145,15 @@ def main():
     # =========================================================================
     ws_c = wb.create_sheet("Category_Pareto")
     add_banner(ws_c, "Product Category Revenue & Pareto Analysis (Top 25 of 74 Categories)", 9)
-    headers_c = ["Rank", "Category (EN)", "Units Sold", "Orders", "Item Revenue (R$)", "Freight (R$)", "% of Top25 Rev", "Cumulative %", "Freight Burden %"]
+    headers_c = ["Rank", "Category (EN)", "Units Sold", "Orders", "Item Revenue (R$)", "Freight (R$)", "% of ALL 74 Cats", "Cumulative %", "Freight Burden %"]
     for c, h in enumerate(headers_c, 1):
         ws_c.cell(3, c, h)
     style_header_row(ws_c, 3, len(headers_c))
+
+    # Put total of ALL 74 categories in a reference cell (J2) so Pareto % uses TRUE denominator!
+    ws_c.cell(2, 9, "All 74 Cats Rev:").font = BOLD_FONT
+    tot_all_cell = ws_c.cell(2, 10, k["total_item_rev"])
+    tot_all_cell.number_format = '"R$" #,##0.00'; tot_all_cell.font = BOLD_FONT
 
     top25 = d["categories"][:25]
     last_c = 3 + len(top25)
@@ -160,9 +165,9 @@ def main():
         ws_c.cell(r, 4, cat["orders"]).number_format = "#,##0"
         ws_c.cell(r, 5, cat["item_rev"]).number_format = '"R$" #,##0.00'
         ws_c.cell(r, 6, cat["freight"]).number_format = '"R$" #,##0.00'
-        ws_c.cell(r, 7, f"=E{r}/SUM($E$4:$E${last_c})").number_format = "0.0%"
+        ws_c.cell(r, 7, f"=IFERROR(E{r}/$J$2,0)").number_format = "0.0%"
         ws_c.cell(r, 8, f"=G{r}" if i == 0 else f"=H{r-1}+G{r}").number_format = "0.0%"
-        ws_c.cell(r, 9, f"=IF((E{r}+F{r})>0,F{r}/(E{r}+F{r}),0)").number_format = "0.0%"
+        ws_c.cell(r, 9, f"=IFERROR(F{r}/(E{r}+F{r}),0)").number_format = "0.0%"
         for c in range(1, 10):
             cell = ws_c.cell(r, c); cell.font = BODY_FONT; cell.border = CELL_BORDER
             if i % 2 == 1:
@@ -210,6 +215,20 @@ def main():
             cell = ws_s.cell(r, c); cell.font = BODY_FONT; cell.border = CELL_BORDER
             if i % 2 == 1:
                 cell.fill = ZEBRA_FILL
+
+    # Add Total / Orders-Weighted Average row to State_SLA!
+    sr_tot = last_s + 1
+    ws_s.cell(sr_tot, 1, "TOTAL")
+    ws_s.cell(sr_tot, 2, "Brazil (Wtd)")
+    ws_s.cell(sr_tot, 3, f"=SUM(C4:C{last_s})").number_format = "#,##0"
+    ws_s.cell(sr_tot, 4, f"=SUM(D4:D{last_s})").number_format = "#,##0"
+    ws_s.cell(sr_tot, 5, f"=SUM(E4:E{last_s})").number_format = '"R$" #,##0.00'
+    ws_s.cell(sr_tot, 6, f"=SUM(F4:F{last_s})").number_format = "0.0%"
+    ws_s.cell(sr_tot, 7, f"=IFERROR(SUMPRODUCT(D4:D{last_s},G4:G{last_s})/SUM(D4:D{last_s}),0)").number_format = "0.00"
+    ws_s.cell(sr_tot, 8, f"=IFERROR(SUMPRODUCT(D4:D{last_s},H4:H{last_s})/SUM(D4:D{last_s}),0)").number_format = "0.00"
+    ws_s.cell(sr_tot, 9, f"=IFERROR(SUMPRODUCT(D4:D{last_s},I4:I{last_s})/SUM(D4:D{last_s}),0)").number_format = "0.0%"
+    for c in range(1, 10):
+        cell = ws_s.cell(sr_tot, c); cell.fill = SUB_FILL; cell.font = BOLD_FONT; cell.border = CELL_BORDER
 
     ws_s.conditional_formatting.add(
         f"I4:I{last_s}",
@@ -329,46 +348,48 @@ def main():
         out_c.fill = ZEBRA_FILL; out_c.border = CELL_BORDER
         out_c.alignment = Alignment(horizontal="center")
 
-    # Regional rollup table via live SUMIFS formulas referencing State_SLA!
-    ws_e.cell(14, 1, "Regional Summary (Live SUMIFS Formulas from State_SLA)").font = BOLD_FONT
-    for c, h in enumerate(["Region", "States", "Unique Buyers", "Orders", "Item Revenue (R$)", "% Share", "Avg Deliv Days", "Avg Late %"], 1):
+    # Regional rollup table via live SUMIFS/COUNTIFS/IFERROR + weighted averages!
+    ws_e.cell(14, 1, "Regional Summary (Live SUMIFS / COUNTIFS / Weighted Avg Formulas)").font = BOLD_FONT
+    for c, h in enumerate(["Region", "States", "Unique Buyers*", "Orders", "Item Revenue (R$)", "% Share", "Wtd Deliv Days", "Wtd Late %"], 1):
         ws_e.cell(15, c, h)
     style_header_row(ws_e, 15, 8)
     regs = ["Southeast", "South", "Northeast", "Center-West", "North"]
     for i, rg in enumerate(regs):
         r = 16 + i
         ws_e.cell(r, 1, rg)
-        ws_e.cell(r, 2, f'=COUNTIF(State_SLA!$B$4:$B$30,A{r})').number_format = "0"
-        ws_e.cell(r, 3, f'=SUMIF(State_SLA!$B$4:$B$30,A{r},State_SLA!$C$4:$C$30)').number_format = "#,##0"
-        ws_e.cell(r, 4, f'=SUMIF(State_SLA!$B$4:$B$30,A{r},State_SLA!$D$4:$D$30)').number_format = "#,##0"
-        ws_e.cell(r, 5, f'=SUMIF(State_SLA!$B$4:$B$30,A{r},State_SLA!$E$4:$E$30)').number_format = '"R$" #,##0.00'
-        ws_e.cell(r, 6, f'=E{r}/SUM($E$16:$E$20)').number_format = "0.0%"
-        ws_e.cell(r, 7, f'=AVERAGEIF(State_SLA!$B$4:$B$30,A{r},State_SLA!$H$4:$H$30)').number_format = "0.00"
-        ws_e.cell(r, 8, f'=AVERAGEIF(State_SLA!$B$4:$B$30,A{r},State_SLA!$I$4:$I$30)').number_format = "0.0%"
+        ws_e.cell(r, 2, f'=COUNTIFS(State_SLA!$B$4:$B$30,A{r})').number_format = "0"
+        ws_e.cell(r, 3, f'=SUMIFS(State_SLA!$C$4:$C$30,State_SLA!$B$4:$B$30,A{r})').number_format = "#,##0"
+        ws_e.cell(r, 4, f'=SUMIFS(State_SLA!$D$4:$D$30,State_SLA!$B$4:$B$30,A{r})').number_format = "#,##0"
+        ws_e.cell(r, 5, f'=SUMIFS(State_SLA!$E$4:$E$30,State_SLA!$B$4:$B$30,A{r})').number_format = '"R$" #,##0.00'
+        ws_e.cell(r, 6, f'=IFERROR(E{r}/SUM($E$16:$E$20),0)').number_format = "0.0%"
+        ws_e.cell(r, 7, f'=IFERROR(SUMPRODUCT((State_SLA!$B$4:$B$30=A{r})*State_SLA!$D$4:$D$30*State_SLA!$H$4:$H$30)/SUMIFS(State_SLA!$D$4:$D$30,State_SLA!$B$4:$B$30,A{r}),0)').number_format = "0.00"
+        ws_e.cell(r, 8, f'=IFERROR(SUMPRODUCT((State_SLA!$B$4:$B$30=A{r})*State_SLA!$D$4:$D$30*State_SLA!$I$4:$I$30)/SUMIFS(State_SLA!$D$4:$D$30,State_SLA!$B$4:$B$30,A{r}),0)').number_format = "0.0%"
         for c in range(1, 9):
             ws_e.cell(r, c).font = BODY_FONT; ws_e.cell(r, c).border = CELL_BORDER
             if i % 2 == 1:
                 ws_e.cell(r, c).fill = ZEBRA_FILL
 
-    ws_e.cell(21, 1, "TOTAL / AVG")
+    ws_e.cell(21, 1, "TOTAL / WTD AVG")
     ws_e.cell(21, 2, "=SUM(B16:B20)").number_format = "0"
     ws_e.cell(21, 3, "=SUM(C16:C20)").number_format = "#,##0"
     ws_e.cell(21, 4, "=SUM(D16:D20)").number_format = "#,##0"
     ws_e.cell(21, 5, "=SUM(E16:E20)").number_format = '"R$" #,##0.00'
     ws_e.cell(21, 6, "=SUM(F16:F20)").number_format = "0.0%"
-    ws_e.cell(21, 7, "=AVERAGE(State_SLA!$H$4:$H$30)").number_format = "0.00"
-    ws_e.cell(21, 8, "=AVERAGE(State_SLA!$I$4:$I$30)").number_format = "0.0%"
+    ws_e.cell(21, 7, "=State_SLA!H31").number_format = "0.00"
+    ws_e.cell(21, 8, "=State_SLA!I31").number_format = "0.0%"
     for c in range(1, 9):
         cell = ws_e.cell(21, c); cell.fill = SUB_FILL; cell.font = BOLD_FONT; cell.border = CELL_BORDER
 
     # Cross-sheet reconciliation box
-    ws_e.cell(23, 1, "Notes:").font = BOLD_FONT
+    ws_e.cell(23, 1, "Notes & Audit Proofs:").font = BOLD_FONT
     ws_e.cell(24, 1, "• 20 Complete-Month Item Revenue (from Monthly_Trend):").font = BODY_FONT
     ws_e.cell(24, 5, "=Monthly_Trend!D24").number_format = '"R$" #,##0.00'
     ws_e.cell(24, 5).font = BOLD_FONT
     ws_e.cell(25, 1, "• Payment vs GMV variance (R$ 16.01M − R$ 15.84M):").font = BODY_FONT
     ws_e.cell(25, 5, k["reconcile_diff"]).number_format = '"R$" #,##0.00'
     ws_e.cell(25, 5).font = BOLD_FONT
+    ws_e.cell(26, 1, "* Note: State buyer sums exceed 96,096 by 40 because 39 buyers ordered across multiple states.").font = Font(italic=True, size=9, color="64748B")
+    ws_e.cell(27, 1, "• PivotTable Tip: Use State_SLA or Category_Pareto tab → Insert → PivotTable (Excel builds native Pivot cache on open).").font = Font(italic=True, size=9, color="64748B")
 
     auto_widths(ws_e, {"A": 22, "B": 11, "C": 14, "D": 13, "E": 18, "F": 12, "G": 15, "H": 14})
 
